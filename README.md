@@ -25,7 +25,7 @@ Click the panel icon or press a hotkey, speak, and your speech is transcribed of
 - **5 visualization types**: Bars, Waveform, Pulse, Circle, Equalizer (default: 15 bars)
 - **15 built-in notification sounds** with per-sound volume control
 - **Full customization** via GNOME Preferences panel (right-click → Settings → Alle Einstellungen)
-- **Theme system**: 12 built-in presets (Jaynix (default, matches the Jaynix desktop: blue → magenta → red gradient, tinted glass), Jaynix Hell, Standard, Neon, Minimal, Ocean, Sunset, Aurora, Cherry, Forest, Midnight, Rosé) + custom themes
+- **Theme system**: 12 built-in presets (Jaynux (default, matches the Jaynux desktop: blue → magenta → red gradient, tinted glass), Jaynux Hell, Standard, Neon, Minimal, Ocean, Sunset, Aurora, Cherry, Forest, Midnight, Rosé) + custom themes
 - **Dark/Light mode**: follows GNOME system color scheme
 - **Settings & theme export/import** as JSON
 - **Optional GNOME notifications** (disabled by default)
@@ -33,7 +33,7 @@ Click the panel icon or press a hotkey, speak, and your speech is transcribed of
 - **Multiple Whisper models**: tiny / base / small / medium / large-v3 / turbo, optional GPU (`device`, `compute_type`)
 - **Plain-language errors, `--check` diagnostics and a log file** (see Advanced configuration)
 - **CLI control**: `--toggle`, `--start`, `--stop` forward to `jane diktat ...`
-- **D-Bus engine**: `io.janeway.Dictate1.Transcribe(path, language)`; `de.jt.Dictate` stays as an alias
+- **D-Bus engine**: `io.janeway.jaynux.Dictate1.Transcribe(path, language)`; `de.jt.Dictate` stays as an alias
 
 ## Demo
 
@@ -142,10 +142,10 @@ custom shortcut in **Settings -> Keyboard -> Keyboard Shortcuts** with that comm
 janeway-dictate is the speech recognition engine for Jane (`janeway-device`). Jane records
 (`jane diktat toggle`, key, pill click) and sends the file to the engine:
 
-- `io.janeway.Dictate1` on the session bus, path `/io/janeway/Dictate1`:
+- `io.janeway.jaynux.Dictate1` on the session bus, path `/io/janeway/jaynux/Dictate1`:
   `Transcribe(s path, s language) -> (s text, d duration_s)`; signals `ModelProgress(s, d)` and `Done(s id, s text)`.
   Only regular files up to 200 MB under `$XDG_DATA_HOME`, `$XDG_STATE_HOME`, `$XDG_CACHE_HOME` or `/tmp` are accepted. The text never reaches the log.
-- The pill listens to `io.janeway.Device1.Dictation` (`Levels`, `State`, `Copied`) and `io.janeway.Dictate1.ModelProgress`; it records nothing itself.
+- The pill listens to `io.janeway.Device1.Dictation` (`Levels`, `State`, `Copied`) and `io.janeway.jaynux.Dictate1.ModelProgress`; it records nothing itself.
 - The old `de.jt.Dictate` name (`Toggle`/`Start`/`Stop`/`Status`) remains as an alias for one year.
 
 ## Customization
@@ -195,7 +195,7 @@ gnome-extensions prefs jt-dictate@jt.tools
 
 | Theme | Description |
 |-------|-------------|
-| **Jaynix** (default) | Blue to magenta to red gradient, tinted glass; **Jaynix Hell** for light mode |
+| **Jaynux** (default) | Blue to magenta to red gradient, tinted glass; **Jaynux Hell** for light mode |
 | **Standard** | GNOME standard blue-to-red gradient |
 | **Neon** | Bright green/pink on dark background |
 | **Minimal** | Subtle white, no border/shadow |
@@ -248,10 +248,10 @@ default and are logged.
 - Log file: `~/.local/state/jt-dictate/engine.log` (rotating, never contains dictated text).
   `JT_DICTATE_DEBUG=1 jt-dictate --engine` logs more.
 - Errors reach you in clear words (panel menu and a GNOME message, even with notifications off) and on
-  D-Bus: the signal `Failed(code, message)` and the error name `io.janeway.Dictate1.Error.<code>`.
+  D-Bus: the signal `Failed(code, message)` and the error name `io.janeway.jaynux.Dictate1.Error.<code>`.
   Codes: `ModelUnavailable`, `InvalidModel`, `InvalidLanguage`, `OutOfMemory`, `DeviceUnavailable`,
   `AudioUnreadable`, `EngineBroken`, `InvalidPath`, `Failed`.
-- Watch the bus: `busctl --user monitor io.janeway.Dictate1`.
+- Watch the bus: `busctl --user monitor io.janeway.jaynux.Dictate1`.
 
 ## Troubleshooting
 
@@ -268,7 +268,7 @@ default and are logged.
 ## Architecture
 
 ```
-jt-dictate.py          # Headless engine (D-Bus service io.janeway.Dictate1, whisper)
+jt-dictate.py          # Headless engine (D-Bus service io.janeway.jaynux.Dictate1, whisper)
 dictate_path.py        # Path check for Transcribe (no D-Bus/whisper import)
 dictate_config.py      # Settings validation and plain-language error mapping (no D-Bus/whisper import)
 dbus/                  # D-Bus activation files (@BIN@ filled in by install.sh)

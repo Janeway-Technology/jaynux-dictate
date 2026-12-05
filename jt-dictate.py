@@ -2,7 +2,7 @@
 """
 JT Dictate - Texterkennungs-Engine fuer Jane (GNOME/Linux)
 
-Headless D-Bus-Dienst: io.janeway.Dictate1.Transcribe(pfad, sprache) erkennt eine
+Headless D-Bus-Dienst: io.janeway.jaynux.Dictate1.Transcribe(pfad, sprache) erkennt eine
 Audiodatei offline mit faster-whisper. Aufnahme, Pegel und Tastenkuerzel liegen bei
 jane-dictation (`jane diktat toggle`); die GNOME-Pille zeigt dessen Zustand.
 `de.jt.Dictate` bleibt als Alias fuer Toggle/Start/Stop/Status bestehen.
@@ -41,8 +41,8 @@ log = logging.getLogger("jt-dictate")
 # Konstanten
 APP_NAME = "JT Dictate"
 APP_ID = "jt-dictate"
-ENGINE_NAME = "io.janeway.Dictate1"
-ENGINE_PATH = "/io/janeway/Dictate1"
+ENGINE_NAME = "io.janeway.jaynux.Dictate1"
+ENGINE_PATH = "/io/janeway/jaynux/Dictate1"
 ALIAS_NAME = "de.jt.Dictate"
 ALIAS_PATH = "/de/jt/Dictate"
 DICTATION_IFACE = "io.janeway.Device1.Dictation"
@@ -148,7 +148,7 @@ class Settings:
 
 
 class EngineDBus(dbus.service.Object):
-    """io.janeway.Dictate1: die Engine fuer jane-dictation."""
+    """io.janeway.jaynux.Dictate1: die Engine fuer jane-dictation."""
 
     def __init__(self, app, bus):
         self.app = app
@@ -315,7 +315,7 @@ class JtDictate:
                            progress_callback=self._on_model_progress, options=options)
 
     def setup_dbus(self):
-        """Besitzt io.janeway.Dictate1 und den Alias de.jt.Dictate."""
+        """Besitzt io.janeway.jaynux.Dictate1 und den Alias de.jt.Dictate."""
         self._bus = dbus.SessionBus()
         try:
             # BusName-Objekte muessen gehalten werden, sonst gibt der GC den Namen frei

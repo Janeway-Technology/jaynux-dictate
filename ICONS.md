@@ -4,4 +4,4 @@ Die App-Icons sind im Stil der Janeway-Suite (AppIcon): Squircle mit Verlauf #37
 
 | Datei | Glyph |
 |---|---|
-| `io.janeway.Dictate.svg` | `mic` |
+| `io.janeway.jaynux.Dictate.svg` | `mic` |

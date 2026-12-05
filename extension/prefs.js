@@ -43,8 +43,8 @@ const BUILTIN_SOUNDS = [
 
 // Built-in Theme Presets
 const THEME_PRESETS = {
-    'jaynix': {
-        name: 'Jaynix',
+    'jaynux': {
+        name: 'Jaynux',
         pill_bg_color: 'rgba(24,24,40,0.86)',
         pill_bg_gradient_end: 'rgba(40,20,34,0.86)',
         pill_border_color: 'rgba(255,255,255,0.16)',
@@ -61,8 +61,8 @@ const THEME_PRESETS = {
         checkmark_color: '#c86bff',
         accent_gradient: true,
     },
-    'jaynix-light': {
-        name: 'Jaynix Hell',
+    'jaynux-light': {
+        name: 'Jaynux Hell',
         pill_bg_color: 'rgba(255,248,240,0.90)',
         pill_bg_gradient_end: 'rgba(255,236,232,0.90)',
         pill_border_color: 'rgba(0,0,0,0.10)',
@@ -272,7 +272,7 @@ const DEFAULT_SETTINGS = {
     pill_animation: 'minimal',
     checkmark_effect: 'fade',
     accent_gradient: true,
-    active_theme: 'jaynix',
+    active_theme: 'jaynux',
     follow_system_theme: false,
     sound_enabled: true,
     sound_start_volume: 0.5,

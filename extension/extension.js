@@ -22,8 +22,8 @@ const SHELL_MAJOR = parseInt(Config.PACKAGE_VERSION.split('.')[0]);
 // janeway-dictate (Modell-Fortschritt). Die Pille besitzt keine eigene Aufnahme.
 const DICTATION_PATH = '/io/janeway/Device1/Dictation';
 const DICTATION_INTERFACE = 'io.janeway.Device1.Dictation';
-const ENGINE_PATH = '/io/janeway/Dictate1';
-const ENGINE_INTERFACE = 'io.janeway.Dictate1';
+const ENGINE_PATH = '/io/janeway/jaynux/Dictate1';
+const ENGINE_INTERFACE = 'io.janeway.jaynux.Dictate1';
 
 // Persistente NotificationSource
 let _notifySource = null;
@@ -94,7 +94,7 @@ const DEFAULT_SETTINGS = {
     checkmark_color: '#c86bff',
     pill_animation: 'minimal',
     accent_gradient: true,
-    active_theme: 'jaynix',
+    active_theme: 'jaynux',
     follow_system_theme: false,
     sound_enabled: true,
     sound_start_volume: 0.5,
@@ -111,7 +111,7 @@ const DEFAULT_SETTINGS = {
     pill_display_monitor: 'active',
     checkmark_effect: 'fade',
 };
-// Hintergrund der Pill: Farbe, optional als waagrechter Verlauf (Theme „Jaynix“)
+// Hintergrund der Pill: Farbe, optional als waagrechter Verlauf (Theme „Jaynux“)
 function _pillBgCss(s) {
     let css = `background-color:${s.pill_bg_color};`;
     if (s.pill_bg_gradient_end)

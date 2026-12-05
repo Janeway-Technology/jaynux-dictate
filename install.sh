@@ -366,13 +366,13 @@ echo "6. Erstelle Desktop-Einträge..."
 # Engine per D-Bus-Aktivierung statt Autostart (startet beim ersten Transcribe-Aufruf)
 rm -f "$DESKTOP_FILE"
 mkdir -p "$DBUS_SERVICES_DIR"
-for svc in io.janeway.Dictate1.service de.jt.Dictate.service; do
+for svc in io.janeway.jaynux.Dictate1.service de.jt.Dictate.service; do
     sed "s|@BIN@|$BIN_LINK|" "$SCRIPT_DIR/dbus/$svc" > "$DBUS_SERVICES_DIR/$svc"
 done
 echo -e "${GREEN}✓${NC} D-Bus-Aktivierung installiert: $DBUS_SERVICES_DIR"
 
 # App-Icon (hicolor, unabhängig vom gewählten Icon-Thema)
-install -Dm644 "$SCRIPT_DIR/io.janeway.Dictate.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/io.janeway.Dictate.svg"
+install -Dm644 "$SCRIPT_DIR/io.janeway.jaynux.Dictate.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/io.janeway.jaynux.Dictate.svg"
 
 # Application Desktop Entry
 mkdir -p "$(dirname "$APP_DESKTOP")"
@@ -382,7 +382,7 @@ Type=Application
 Name=JT Dictate
 Comment=Speech-to-Text für GNOME/Linux
 Exec=$BIN_LINK
-Icon=io.janeway.Dictate
+Icon=io.janeway.jaynux.Dictate
 Terminal=false
 Categories=Utility;Audio;Accessibility;
 Keywords=speech;voice;dictate;transcribe;stt;whisper;

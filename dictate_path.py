@@ -1,4 +1,4 @@
-"""Pfadpruefung fuer io.janeway.Dictate1.Transcribe (ohne D-Bus/whisper importierbar)."""
+"""Pfadpruefung fuer io.janeway.jaynux.Dictate1.Transcribe (ohne D-Bus/whisper importierbar)."""
 
 import os
 
