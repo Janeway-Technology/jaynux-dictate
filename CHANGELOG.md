@@ -1,5 +1,15 @@
 # Changelog - JT Dictate
 
+## 0.3.3 — 2026-12-26
+
+### Verbessert
+- Die Engine ist jetzt reine Spracherkennung: Pille, Einstellungen und Töne kommen aus Jane on Linux (Modul Diktat) (#A458)
+- Modell und Sprache stellst du in Jane ein; die gewählte Sprache wird jetzt auch wirklich genutzt (#A458)
+- Pakete für Arch, Debian und Fedora auf der Download-Seite von Jane on Linux (#A458)
+
+### Entfernt
+- Die eigene Erweiterung „JT Dictate“ samt Einstellungsfenster und der Starter im App-Menü (#A458)
+
 ## 0.3.2 — 2026-12-01
 
 Verständliche Fehler, Diagnose und mehr Einstellungen für Profis.

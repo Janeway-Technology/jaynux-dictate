@@ -1,0 +1,25 @@
+# janeway-dictate fuer die Arch-Quelle der Download-Seite von Jane on Linux. Baut aus dem Arbeitsbaum (kein Download):
+#   packaging/pakete-bauen.sh arch <ordner>   (oder hier: makepkg)
+# Auf Jaynux kommt die Engine als jaynux-dictate aus dem Jaynux-Repo (gleiche Dateiliste: ablegen.sh).
+pkgname=janeway-dictate
+pkgver=0
+pkgrel=1
+pkgdesc='Janeway Dictate: Spracherkennung offline (faster-whisper) fuer das Diktat von Jane'
+arch=(x86_64)
+url='https://janeway.io'
+license=(MIT)
+depends=(python python-gobject python-dbus libnotify)
+makedepends=(python-pip)
+optdepends=('janeway-device: Aufnahme, Pille und Kuerzel (Jane on Linux, Modul Diktat)')
+options=(!strip !debug)
+
+_src="$startdir/.."
+
+pkgver() {
+  tr -d '[:space:]' < "$_src/VERSION"
+}
+
+package() {
+  . "$startdir/ablegen.sh"
+  dictate_ablegen "$_src" "$pkgdir"
+}

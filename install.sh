@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# JT Dictate Installation Script
-# Unterstützt: Arch, Fedora, Debian/Ubuntu und andere GNOME-Distributionen
+# janeway-dictate: die Engine (faster-whisper, offline) für das Diktat von Jane, ins eigene Home installiert.
+# Unterstützt: Arch, Fedora, Debian/Ubuntu. Pakete (pacman, apt, dnf) baut packaging/pakete-bauen.sh.
 # Copyright (c) JT Tools
 #
 set -eo pipefail
@@ -328,40 +328,12 @@ chmod +x "$BIN_LINK"
 echo -e "${GREEN}✓${NC} Launcher erstellt: $BIN_LINK"
 
 echo ""
-echo "5. Installiere GNOME Shell Extension..."
+echo "5. Räume Altlasten weg und richte die D-Bus-Aktivierung ein..."
 
-# Extension installieren
-mkdir -p "$EXTENSION_DIR"
-\cp "$SCRIPT_DIR/extension/metadata.json" "$EXTENSION_DIR/"
-\cp "$SCRIPT_DIR/extension/extension.js" "$EXTENSION_DIR/"
-\cp "$SCRIPT_DIR/extension/stylesheet.css" "$EXTENSION_DIR/"
-\cp "$SCRIPT_DIR/extension/prefs.js" "$EXTENSION_DIR/"
-
-# Sounds kopieren
-if [ -d "$SCRIPT_DIR/extension/sounds" ]; then
-    mkdir -p "$EXTENSION_DIR/sounds"
-    \cp "$SCRIPT_DIR/extension/sounds/"*.wav "$EXTENSION_DIR/sounds/" 2>/dev/null || true
-    echo -e "${GREEN}✓${NC} Sound-Dateien installiert"
-fi
-
-# Icons kopieren
-if [ -d "$SCRIPT_DIR/extension/icons" ]; then
-    mkdir -p "$EXTENSION_DIR/icons"
-    \cp "$SCRIPT_DIR/extension/icons/"*.svg "$EXTENSION_DIR/icons/" 2>/dev/null || true
-    echo -e "${GREEN}✓${NC} Icon-Dateien installiert"
-fi
-
-echo -e "${GREEN}✓${NC} Extension installiert: $EXTENSION_DIR"
-
-# Extension aktivieren
-if gnome-extensions enable jt-dictate@jt.tools 2>/dev/null; then
-    echo -e "${GREEN}✓${NC} Extension aktiviert"
-else
-    echo -e "${YELLOW}ℹ${NC}  Extension wird nach GNOME Shell Neustart aktiviert"
-fi
-
-echo ""
-echo "6. Erstelle Desktop-Einträge..."
+# Pille, Einstellungen und Kürzel kommen seit 0.4.0 aus Jane (Erweiterung jane@janeway.io, Modul Diktat)
+gnome-extensions disable jt-dictate@jt.tools 2>/dev/null || true
+rm -rf "$EXTENSION_DIR"
+rm -f "$APP_DESKTOP"
 
 # Engine per D-Bus-Aktivierung statt Autostart (startet beim ersten Transcribe-Aufruf)
 rm -f "$DESKTOP_FILE"
@@ -373,21 +345,6 @@ echo -e "${GREEN}✓${NC} D-Bus-Aktivierung installiert: $DBUS_SERVICES_DIR"
 
 # App-Icon (hicolor, unabhängig vom gewählten Icon-Thema)
 install -Dm644 "$SCRIPT_DIR/io.janeway.jaynux.Dictate.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/io.janeway.jaynux.Dictate.svg"
-
-# Application Desktop Entry
-mkdir -p "$(dirname "$APP_DESKTOP")"
-cat > "$APP_DESKTOP" << EOF
-[Desktop Entry]
-Type=Application
-Name=JT Dictate
-Comment=Speech-to-Text für GNOME/Linux
-Exec=$BIN_LINK
-Icon=io.janeway.jaynux.Dictate
-Terminal=false
-Categories=Utility;Audio;Accessibility;
-Keywords=speech;voice;dictate;transcribe;stt;whisper;
-EOF
-echo -e "${GREEN}✓${NC} App-Eintrag erstellt: $APP_DESKTOP"
 
 # Config-Verzeichnis erstellen
 mkdir -p "$CONFIG_DIR"
@@ -415,27 +372,8 @@ echo "╔═══════════════════════�
 echo "║               Installation abgeschlossen!                ║"
 echo "╚══════════════════════════════════════════════════════════╝"
 echo ""
-echo -e "${CYAN}Nächste Schritte:${NC}"
-echo ""
-echo -e "  ${YELLOW}1. GNOME Shell neu laden:${NC}"
-echo "     Wayland: Abmelden und wieder anmelden"
-echo "     X11:     Alt+F2 → 'r' eingeben → Enter"
-echo ""
-echo -e "  ${YELLOW}2. Diktat:${NC}"
-echo "     Aufnahme und Kürzel liefert Jane (jane diktat toggle)."
-echo "     Die Engine startet bei Bedarf per D-Bus-Aktivierung."
-echo ""
-echo -e "${CYAN}Steuerung:${NC}"
-echo ""
-echo "  - ${GREEN}Linksklick${NC} auf Icon: Aufnahme starten/stoppen (jane diktat toggle)"
-echo "  - ${GREEN}Rechtsklick${NC} auf Icon: Menü mit Einstellungen"
-echo ""
-echo -e "${CYAN}Einstellungen:${NC}"
-echo ""
-echo "  - ${GREEN}Rechtsklick${NC} → Einstellungen → Alle Einstellungen..."
-echo "  - Oder: gnome-extensions prefs jt-dictate@jt.tools"
-echo ""
-echo -e "${CYAN}Tastenkürzel:${NC} legt Jane an (Super+D), sonst Befehl: ${GREEN}jane diktat toggle${NC}"
+echo -e "${CYAN}Diktat:${NC} Pille, Kürzel (Super+D) und Einstellungen kommen aus Jane on Linux (Modul Diktat)."
+echo "  Die Engine startet bei Bedarf per D-Bus-Aktivierung. Modell und Sprache stellst du in Jane ein."
 echo ""
 echo -e "${CYAN}CLI-Befehle (leiten an Jane weiter):${NC}"
 echo ""

@@ -57,21 +57,25 @@ VERSION_FILE = os.path.join(os.path.dirname(os.path.realpath(__file__)), "VERSIO
 # Standard-Einstellungen (Whisper-Werte kommen aus dictate_config.DEFAULTS)
 DEFAULT_SETTINGS = {
     **DEFAULTS,
-    "sound_enabled": True,
-    "sound_start_volume": 0.5,
-    "sound_stop_volume": 0.5,
-    "sound_finish_volume": 0.7,
-    "sound_start": "click",
-    "sound_stop": "click",
-    "sound_finish": "gentle-ping",
     "notifications_enabled": False,
 }
 
-# Pfad zu den Built-in Sounds der Extension
-SOUNDS_DIRS = [
-    os.path.expanduser("~/.local/share/gnome-shell/extensions/jt-dictate@jt.tools/sounds"),
-    "/usr/share/gnome-shell/extensions/jt-dictate@jt.tools/sounds",
-]
+# Modell und Sprache stellt die Person in Jane ein (jane-ui, Jaynux Settings): GSettings von Jane on Linux.
+GSETTINGS_SCHEMA = "io.janeway.device.diktat"
+
+
+def gsettings_values():
+    """`model` und `language` aus GSettings io.janeway.device.diktat; {} ohne Jane (Schema fehlt)."""
+    try:
+        from gi.repository import Gio
+        source = Gio.SettingsSchemaSource.get_default()
+        if source is None or source.lookup(GSETTINGS_SCHEMA, True) is None:
+            return {}
+        g = Gio.Settings.new(GSETTINGS_SCHEMA)
+        return {"model": g.get_string("modell"), "language": g.get_string("sprache") or None}
+    except Exception as e:  # GSettings ist eine Zugabe: ohne sie gilt settings.json
+        log.warning("GSettings %s nicht lesbar: %s", GSETTINGS_SCHEMA, type(e).__name__)
+        return {}
 
 
 def setup_logging(verbose=False):
@@ -136,6 +140,7 @@ class Settings:
         except Exception as e:
             log.warning("Einstellungen laden fehlgeschlagen (%s): %s; Standardwerte aktiv",
                         CONFIG_FILE, type(e).__name__)
+        merged.update(gsettings_values())
         merged, warnings = normalize(merged)
         for w in warnings:
             if w not in self._warned:
@@ -337,16 +342,8 @@ class JtDictate:
         log.info("D-Bus Service gestartet: %s", ENGINE_NAME)
 
     def _on_dictation_state(self, state):
-        """Zustand von jane-dictation: Alias-Status und Toene."""
-        state = str(state)
-        previous, self.dictation_state = self.dictation_state, state
-        self.settings.load()
-        if state == "recording":
-            self._play_sound("start")
-        elif state == "transcribing":
-            self._play_sound("stop")
-        elif state == "idle" and previous == "transcribing":
-            self._play_sound("finish")
+        """Zustand von jane-dictation für den Alias-Status (Töne spielt die Pille)."""
+        self.dictation_state = str(state)
 
     def _on_model_progress(self, message, progress):
         """Callback (aus dem Worker-Thread) fuer Modell-Lade-Fortschritt."""
@@ -398,64 +395,6 @@ class JtDictate:
         self.engine.Done(os.path.splitext(os.path.basename(path))[0], text)
         preview = text[:80] + "..." if len(text) > 80 else text
         self.show_notification("Fertig!", preview or "Kein Text erkannt")
-
-    def _find_sounds_dir(self):
-        for d in SOUNDS_DIRS:
-            if os.path.isdir(d):
-                return d
-        return None
-
-    def _resolve_sound_path(self, sound_setting):
-        """Löst eine Sound-Einstellung in einen Dateipfad auf."""
-        if not sound_setting or sound_setting == "none":
-            return None
-
-        sounds_dir = self._find_sounds_dir()
-
-        # builtin:xxx Format
-        if sound_setting.startswith("builtin:"):
-            sound_id = sound_setting.split(":", 1)[1]
-            if sounds_dir:
-                path = os.path.join(sounds_dir, f"{sound_id}.wav")
-                if os.path.isfile(path):
-                    return path
-            return None
-
-        # Direkter Dateipfad
-        if os.path.isfile(sound_setting):
-            return sound_setting
-
-        # Legacy 'default' → gentle-ping; sonst bare name als Built-in Sound
-        name = "gentle-ping" if sound_setting == "default" else sound_setting
-        if sounds_dir:
-            path = os.path.join(sounds_dir, f"{name}.wav")
-            if os.path.isfile(path):
-                return path
-        return None
-
-    def _play_sound(self, sound_type):
-        """Spielt einen Start/Stop/Finish-Sound ab."""
-        try:
-            if not self.settings.get("sound_enabled"):
-                return
-            volume = self.settings.get(f"sound_{sound_type}_volume")
-            if volume is None:
-                volume = self.settings.get("sound_volume")
-            if volume is None:
-                volume = 0.5
-            if volume <= 0:
-                return
-
-            sound_file = self._resolve_sound_path(self.settings.get(f"sound_{sound_type}"))
-            if not sound_file:
-                return
-
-            subprocess.Popen(
-                ["paplay", f"--volume={int(volume * 65536)}", sound_file],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-            )
-        except Exception:
-            pass  # Sound ist nicht kritisch
 
     def show_notification(self, title, message):
         """Zeigt Notification (nur wenn in Settings aktiviert)."""
@@ -526,7 +465,6 @@ def run_check():
          "jt-dictate --download (einmalig mit Internet)")
     line(bool(shutil.which("jane") or os.path.exists("/usr/bin/jane")),
          "jane (Aufnahme und Tastenkürzel)", "Jane installieren; sie nimmt auf, diese Engine erkennt")
-    line(bool(shutil.which("paplay")), "paplay (Töne)", "libpulse bzw. pulseaudio-utils installieren")
     line(bool(shutil.which("wl-copy") or shutil.which("xclip")),
          "wl-clipboard oder xclip", "wl-clipboard (Wayland) bzw. xclip (X11) installieren")
     try:
