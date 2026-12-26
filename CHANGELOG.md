@@ -9,6 +9,7 @@
 
 ### Entfernt
 - Die eigene Erweiterung „JT Dictate“ samt Einstellungsfenster und der Starter im App-Menü (#A458)
+Das rpm-Paket lässt sich wieder bauen (Fedora-Container ohne su).
 
 ## 0.3.2 — 2026-12-01
 

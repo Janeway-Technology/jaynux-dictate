@@ -26,7 +26,7 @@ case "$format" in
     ;;
   rpm)
     bild=fedora:43
-    vorbereiten='dnf -y -q install python3 python3-pip python3-gobject python3-dbus libnotify rpm-build ca-certificates >/dev/null'
+    vorbereiten='dnf -y -q install python3 python3-pip python3-gobject python3-dbus libnotify rpm-build util-linux ca-certificates >/dev/null'
     ;;
   *) echo "Format: arch, deb oder rpm" >&2; exit 2 ;;
 esac
